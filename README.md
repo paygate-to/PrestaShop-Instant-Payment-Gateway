@@ -11,7 +11,7 @@ Instant PrestaShop payment gateway to accept credit or debit cards or Google Pay
 - **Zero chargebacks**: all payments are final.
 - Multi-provider hosted payment page that picks the best provider for each customer's country.
 - Payment confirmations signed by PayGate.to and verified by the module: orders are updated automatically.
-- Works with your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)).
+- Requires your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)). The shared api.paygate.to and checkout.paygate.to no longer accept store payments.
 - Fees: **1% + provider fees**.
 
 📘 **Step-by-step guide with screenshots:** [https://paygate.to/instant-payment-gateway/prestashop/](https://paygate.to/instant-payment-gateway/prestashop/)
@@ -50,8 +50,8 @@ Instant PrestaShop payment gateway to accept credit or debit cards or Google Pay
 |---|---|---|
 | Enable PayGate.to Payment Gateway | Shows the payment option. | Enabled |
 | Title / Description | What customers see. | Instant Credit Card Payment / Pay using configured payment provider. |
-| Custom Domain | Domain of the hosted payment page. | checkout.paygate.to |
-| API Domain | Your dedicated API endpoint. | empty (uses api.paygate.to) |
+| Custom Domain | Required. Your own domain for the hosted payment page, e.g. checkout.yourdomain.com. | none |
+| API Domain | Required. Your free dedicated API endpoint (api-….paygate.to) or your own API domain. | none |
 | Wallet (required) | Your USDC (Polygon) payout address. | – |
 | Fees Tolerance | How far below the total a payment may be before the order gets Payment error (10–90%, or disabled). | 40% |
 | Icon URL | Logo next to the payment option. | empty |

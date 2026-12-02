@@ -29,13 +29,20 @@ class Instantpayment_gatewayValidationModuleFrontController extends ModuleFrontC
         $email = $customer->email;
 
         $wallet = trim(Configuration::get('INP_WALLET'));
-        $hosted_domain = trim(Configuration::get('INP_API_URL'));
+        $hosted_domain = Instantpayment_gateway::checkoutHost();
 
         Instantpayment_gateway::log("[" . date('Y-m-d H:i:s') . "] Cart total: {$total_paid_tax_incl} {$currency_iso}, wallet={$wallet}\n");
 
-        if (empty($wallet) || empty($hosted_domain)) {
-            Instantpayment_gateway::log("[" . date('Y-m-d H:i:s') . "] ERROR: payout wallet or hosted domain not configured\n");
+        if (empty($wallet)) {
+            Instantpayment_gateway::log("[" . date('Y-m-d H:i:s') . "] ERROR: payout wallet not configured\n");
             Tools::redirect('index.php?controller=order&conf=0');
+            return;
+        }
+        // The store's own PayGate connection (checkout domain + API endpoint) is required
+        if ($hosted_domain === '' || Instantpayment_gateway::apiHost() === '') {
+            Instantpayment_gateway::log("[" . date('Y-m-d H:i:s') . "] ERROR: own checkout domain or API endpoint not configured\n");
+            $this->errors[] = $this->module->l('This payment method is not set up yet. Please choose another payment method or contact us.', 'validation');
+            $this->redirectWithNotifications($this->context->link->getPageLink('order', true));
             return;
         }
 		$total = $total_paid_tax_incl;
@@ -277,10 +284,12 @@ class Instantpayment_gatewayValidationModuleFrontController extends ModuleFrontC
 		
 		$currencyUSD = 'USD';
         
-        $checkout_url = "https://" . rtrim(str_replace(['https://','http://'], '', $hosted_domain), '/') . "/pay.php?address=" . $plain_address_in
+        $checkout_host = rtrim(str_replace(['https://','http://'], '', $hosted_domain), '/');
+        $checkout_url = "https://" . $checkout_host . "/pay.php?address=" . $plain_address_in
             . "&amount=" . $total_paid_tax_incl
             . "&email=" . urlencode($email)
-            . "&currency=" . $currency_iso;
+            . "&currency=" . $currency_iso
+            . "&domain=" . rawurlencode($checkout_host);
 
         Instantpayment_gateway::log("[".date('Y-m-d H:i:s')."] Redirecting order {$orderId} to hosted checkout\n");
 

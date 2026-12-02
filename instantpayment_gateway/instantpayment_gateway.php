@@ -182,9 +182,9 @@ class Instantpayment_gateway extends PaymentModule
             'INP_ENABLED' => 1,
             'INP_TITLE' => $this->l('Instant Credit Card Payment'),
             'INP_DESCRIPTION' => $this->l('Pay using configured payment provider.'),
-            'INP_CUSTOM_DOMAIN' => 'checkout.paygate.to',
+            'INP_CUSTOM_DOMAIN' => '',
             'INP_ICON_URL' => '',
-            'INP_API_URL' => 'checkout.paygate.to',
+            'INP_API_URL' => '',
             'INP_API_DOMAIN' => '',
             'INP_AUTH_TYPE' => 'bearer',
             'INP_AUTH_VALUE' => '',
@@ -251,6 +251,17 @@ class Instantpayment_gateway extends PaymentModule
     {
         $output = '';
         if (Tools::isSubmit('submitInstantPay')) {
+            // Required: your own checkout domain, and a dedicated API endpoint or your own API domain
+            $domainErrors = [];
+            if (self::checkoutHostFrom((string) Tools::getValue('INP_API_URL')) === '') {
+                $domainErrors[] = $this->l('Custom Domain is required: enter your own checkout domain, for example checkout.yourdomain.com. PayGate addresses such as checkout.paygate.to are no longer accepted.');
+            }
+            if (self::apiHostFrom((string) Tools::getValue('INP_API_DOMAIN')) === '') {
+                $domainErrors[] = $this->l('API Domain is required: enter your free dedicated API endpoint (api-yourshop-….paygate.to) or your own API domain. The shared api.paygate.to is no longer accepted.');
+            }
+            if ($domainErrors) {
+                return $this->displayError(implode('<br>', $domainErrors)) . $this->renderForm();
+            }
             $fields = [
                 'INP_ENABLED','INP_TITLE','INP_DESCRIPTION','INP_CUSTOM_DOMAIN','INP_ICON_URL',
                 'INP_API_URL','INP_API_DOMAIN','INP_AUTH_TYPE','INP_AUTH_VALUE','INP_WALLET',
@@ -301,13 +312,17 @@ class Instantpayment_gateway extends PaymentModule
                         'type' => 'text',
                         'label' => $this->l('Custom Domain'),
                         'name' => 'INP_API_URL',
+                        'required' => true,
+                        'placeholder' => 'checkout.yourdomain.com',
+                        'desc' => $this->l('Required. Your own checkout domain, for example checkout.yourdomain.com (custom domain guide: paygate.to/white-label-api-custom-domain-guide/). PayGate addresses such as checkout.paygate.to are no longer accepted.'),
                     ],
                     [
                         'type' => 'text',
                         'label' => $this->l('API Domain'),
                         'name' => 'INP_API_DOMAIN',
-                        'placeholder' => 'api.paygate.to',
-                        'desc' => $this->l('Your dedicated API endpoint from paygate.to (get it at paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint). Leave empty to use the shared api.paygate.to.'),
+                        'required' => true,
+                        'placeholder' => 'api-yourshop-1a2b3c4d5e6f7a8b9c0d1e2f.paygate.to',
+                        'desc' => $this->l('Required. Your free dedicated API endpoint from paygate.to (get it at paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint), or your own API domain. The shared api.paygate.to is no longer accepted.'),
                     ],
                     [
                         'type' => 'text',
@@ -368,17 +383,54 @@ class Instantpayment_gateway extends PaymentModule
     }
 
     /**
-     * API host: dedicated API endpoint from settings, or the shared api.paygate.to when empty/invalid
+     * API host: the dedicated API endpoint (api-….paygate.to) or your own API domain from settings.
+     * The shared api.paygate.to no longer accepts store traffic: '' when not set up.
      */
     public static function apiHost()
     {
-        $host = strtolower(trim((string)Configuration::get('INP_API_DOMAIN')));
+        return self::apiHostFrom((string)Configuration::get('INP_API_DOMAIN'));
+    }
+
+    /**
+     * Your own checkout domain ("Custom Domain"); PayGate addresses such as checkout.paygate.to are not accepted ('' when not set up)
+     */
+    public static function checkoutHost()
+    {
+        return self::checkoutHostFrom((string)Configuration::get('INP_API_URL'));
+    }
+
+    public static function apiHostFrom($value)
+    {
+        $host = self::cleanHost($value);
+        if (preg_match('/^api-(?:[a-z0-9]{1,34}-)?[0-9a-f]{24}\.paygate\.to$/', $host)) {
+            return $host;
+        }
+        return self::isPayGateHost($host) ? '' : $host;
+    }
+
+    public static function checkoutHostFrom($value)
+    {
+        $host = self::cleanHost($value);
+        return self::isPayGateHost($host) ? '' : $host;
+    }
+
+    /**
+     * A domain setting reduced to a lowercase host ('' when empty or invalid)
+     */
+    private static function cleanHost($value)
+    {
+        $host = strtolower(trim((string)$value));
         $host = preg_replace('#^https?://#', '', $host);
         $host = rtrim(explode('/', $host, 2)[0], '.');
-        if ($host === '' || !preg_match('/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $host)) {
-            return 'api.paygate.to';
-        }
-        return $host;
+        return preg_match('/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $host) ? $host : '';
+    }
+
+    /**
+     * PayGate's own addresses (paygate.to / paygate.sbs and their subdomains)
+     */
+    private static function isPayGateHost($host)
+    {
+        return $host === 'paygate.to' || $host === 'paygate.sbs' || (bool)preg_match('/\.paygate\.(to|sbs)$/', $host);
     }
 
     public function hookDisplayHeader($params)
