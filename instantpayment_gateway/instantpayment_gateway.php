@@ -11,7 +11,7 @@ class Instantpayment_gateway extends PaymentModule
     {
         $this->name = 'instantpayment_gateway';
         $this->tab = 'payments_gateways';
-        $this->version = '1.2.0';
+        $this->version = '1.2.1';
         $this->author = 'PayGate.to';
         $this->bootstrap = true;
 
