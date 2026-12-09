@@ -12,6 +12,7 @@ Instant PrestaShop payment gateway to accept credit or debit cards or Google Pay
 - Multi-provider hosted payment page that picks the best provider for each customer's country.
 - Payment confirmations signed by PayGate.to and verified by the module: orders are updated automatically.
 - Requires your own checkout domain and a free dedicated API endpoint ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/)). The shared api.paygate.to and checkout.paygate.to no longer accept store payments.
+- No domain name? Use the free `workers.dev` address of a Cloudflare worker as your checkout domain, for example `paygate-api.your-subdomain.workers.dev` ([no-domain setup with screenshots](https://paygate.to/white-label-api-custom-domain-guide/#no-domain)).
 - Fees: **1% + provider fees**.
 
 📘 **Step-by-step guide with screenshots:** [https://paygate.to/instant-payment-gateway/prestashop/](https://paygate.to/instant-payment-gateway/prestashop/)
