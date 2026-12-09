@@ -22,6 +22,7 @@ Instant PrestaShop payment gateway to accept credit or debit cards or Google Pay
 - **PrestaShop 1.7.7 or newer** (tested on PrestaShop 8.2)
 - A public shop, not in maintenance mode while it takes card payments
 - A USDC (Polygon) wallet address
+- A free [dedicated API endpoint](https://paygate.to/white-label-api-custom-domain-guide/#dedicated-endpoint) and your own checkout domain, or the free `workers.dev` address of a Cloudflare worker if you have no domain ([custom domain guide](https://paygate.to/white-label-api-custom-domain-guide/), [no-domain setup](https://paygate.to/white-label-api-custom-domain-guide/#no-domain)).
 
 ## Installation
 
@@ -33,9 +34,9 @@ Instant PrestaShop payment gateway to accept credit or debit cards or Google Pay
 
    ![Module installed, Configure](docs/screenshots/ps-card-02-installed.png)
 
-4. Enable the gateway, set the **Title**, paste your Polygon address into **Wallet**, check **Fees Tolerance** (40%) and click **Save**.
+4. Enable the gateway, set the **Title**, enter your own checkout domain in **Custom Domain** and your dedicated API endpoint in **API Domain** (both required), paste your Polygon address into **Wallet**, check **Fees Tolerance** (40%) and click **Save**.
 
-   ![Instant Payment Settings](docs/screenshots/ps-card-03-configure.png)
+   ![Instant Payment Settings: Custom Domain, API Domain and Wallet](docs/screenshots/ps-card-03-configure.png)
 
 5. **Test**: the customer chooses the card option, accepts the terms and pays on the secure payment page.
 
