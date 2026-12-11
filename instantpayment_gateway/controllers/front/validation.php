@@ -225,7 +225,19 @@ class Instantpayment_gatewayValidationModuleFrontController extends ModuleFrontC
         $wallet_data = json_decode($wallet_response, true);
         if (!is_array($wallet_data) || empty($wallet_data['address_in'])) {
             Instantpayment_gateway::log("Wallet API invalid response: {$wallet_response}\n");
-            Tools::redirect('index.php?controller=order&conf=0');
+            // The order was already created: cancel it and give the customer their cart back, so they can try again
+            $history = new OrderHistory();
+            $history->id_order = (int)$orderId;
+            $history->changeIdOrderState((int)Configuration::get('PS_OS_CANCELED'), (int)$orderId);
+            $history->add();
+            $copy = $cart->duplicate();
+            if (is_array($copy) && !empty($copy['success']) && Validate::isLoadedObject($copy['cart'])) {
+                $this->context->cookie->id_cart = (int)$copy['cart']->id;
+                $this->context->cart = $copy['cart'];
+                $this->context->cookie->write();
+            }
+            $this->errors[] = $this->module->l('Payment could not be started. Please try again in a moment.', 'validation');
+            $this->redirectWithNotifications($this->context->link->getPageLink('order', true));
             return;
         }
 		
